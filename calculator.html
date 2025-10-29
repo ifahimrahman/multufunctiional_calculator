@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Mode Calculator</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #89f7fe, #66a6ff);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .calculator {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    padding: 20px;
+    width: 320px;
+  }
+
+  .display {
+    width: 100%;
+    height: 60px;
+    background: #f5f5f5;
+    border-radius: 10px;
+    font-size: 1.5rem;
+    text-align: right;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow-x: auto;
+  }
+
+  select {
+    width: 100%;
+    margin: 10px 0;
+    padding: 8px;
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  button {
+    background: #66a6ff;
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background: #558de8;
+  }
+
+  .wide {
+    grid-column: span 2;
+  }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+
+  <select id="mode">
+    <option value="normal">Normal Mode</option>
+    <option value="trig">Trigonometric Mode</option>
+    <option value="sci">Scientific Mode</option>
+  </select>
+
+  <div class="buttons" id="buttons"></div>
+</div>
+
+<script>
+const display = document.getElementById('display');
+const buttonsContainer = document.getElementById('buttons');
+const modeSelector = document.getElementById('mode');
+
+const modes = {
+  normal: [
+    '7','8','9','/',
+    '4','5','6','*',
+    '1','2','3','-',
+    '0','.','=','+',
+    'C'
+  ],
+  trig: [
+    'sin','cos','tan','/',
+    '7','8','9','*',
+    '4','5','6','-',
+    '1','2','3','+',
+    '0','.','=','C'
+  ],
+  sci: [
+    'x²','√','log','^',
+    '7','8','9','/',
+    '4','5','6','*',
+    '1','2','3','-',
+    '0','.','=','+',
+    'C'
+  ]
+};
+
+let currentInput = '';
+
+function renderButtons(mode) {
+  buttonsContainer.innerHTML = '';
+  modes[mode].forEach(btnText => {
+    const btn = document.createElement('button');
+    btn.textContent = btnText;
+    btn.addEventListener('click', () => handleButton(btnText));
+    if (btnText === 'C') btn.classList.add('wide');
+    buttonsContainer.appendChild(btn);
+  });
+}
+
+function handleButton(value) {
+  if (value === 'C') {
+    currentInput = '';
+    display.textContent = '0';
+  } else if (value === '=') {
+    try {
+      currentInput = eval(currentInput.replace('^', '**'));
+      display.textContent = currentInput;
+    } catch {
+      display.textContent = 'Error';
+    }
+  } else if (['sin','cos','tan','log','√','x²'].includes(value)) {
+    handleScientific(value);
+  } else {
+    currentInput += value;
+    display.textContent = currentInput;
+  }
+}
+
+function handleScientific(func) {
+  let val = parseFloat(currentInput) || 0;
+  switch(func) {
+    case 'sin': currentInput = Math.sin(val * Math.PI/180); break;
+    case 'cos': currentInput = Math.cos(val * Math.PI/180); break;
+    case 'tan': currentInput = Math.tan(val * Math.PI/180); break;
+    case '√': currentInput = Math.sqrt(val); break;
+    case 'log': currentInput = Math.log10(val); break;
+    case 'x²': currentInput = val ** 2; break;
+  }
+  display.textContent = currentInput;
+}
+
+modeSelector.addEventListener('change', e => {
+  renderButtons(e.target.value);
+  display.textContent = '0';
+  currentInput = '';
+});
+
+renderButtons('normal');
+</script>
+
+</body>
+</html>
